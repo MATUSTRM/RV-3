@@ -1978,7 +1978,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef5b9d7dba88f9e43afafc50be51c703, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScoreManager
-  multiplicadorMaximo: 5
+  multiplicadorMaximo: 25
+  tiempoMaximoCombo: 3
 --- !u!4 &932467946
 Transform:
   m_ObjectHideFlags: 0
