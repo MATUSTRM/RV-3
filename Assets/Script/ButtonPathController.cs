@@ -1,3 +1,4 @@
+
 using UnityEngine.Events;
 using UnityEngine;
 using System.Collections.Generic;
@@ -22,32 +23,54 @@ public class ButtonPathController : MonoBehaviour
     [Header("Etapas")]
     public List<PathStage> etapas = new List<PathStage>();
 
+    [Header("Configuracion")]
+    public bool loopInfinito = false;
+
+    [Header("Eventos")]
+    public UnityEvent alCompletarJuego;
+
     private int etapaActual = 0;
     private int indiceActual = 0;
     private int repeticionesActuales = 0;
 
     private TargetObject target;
 
-    [Header("Eventos")]
-    public UnityEvent alCompletarJuego;
+    private bool recorridoActivo = false;
+
     private void Start()
     {
         if (boton != null)
+        {
             target = boton.GetComponent<TargetObject>();
-
-        IniciarRecorrido();
+            boton.SetActive(false);
+        }
     }
 
     public void IniciarRecorrido()
     {
+        if (recorridoActivo)
+            return;
+
         etapaActual = 0;
         indiceActual = 0;
         repeticionesActuales = 0;
+
+        recorridoActivo = true;
 
         if (boton != null)
             boton.SetActive(true);
 
         CargarEtapa();
+    }
+
+    public void DetenerRecorrido()
+    {
+        recorridoActivo = false;
+
+        if (boton != null)
+            boton.SetActive(false);
+
+        Debug.Log("Recorrido detenido.");
     }
 
     private void CargarEtapa()
@@ -61,6 +84,7 @@ public class ButtonPathController : MonoBehaviour
         if (etapas[etapaActual].puntos.Count == 0)
         {
             Debug.LogError("La etapa no tiene puntos.");
+            DetenerRecorrido();
             return;
         }
 
@@ -74,6 +98,9 @@ public class ButtonPathController : MonoBehaviour
 
     public void AvanzarPunto()
     {
+        if (!recorridoActivo)
+            return;
+
         indiceActual++;
 
         if (indiceActual >= etapas[etapaActual].puntos.Count)
@@ -109,11 +136,15 @@ public class ButtonPathController : MonoBehaviour
 
     private void MoverBoton()
     {
+        if (!recorridoActivo)
+            return;
+
         Point punto = etapas[etapaActual].puntos[indiceActual];
 
         if (punto == null)
         {
             Debug.LogError("Hay un punto sin asignar.");
+            DetenerRecorrido();
             return;
         }
 
@@ -125,7 +156,21 @@ public class ButtonPathController : MonoBehaviour
 
     private void FinalizarJuego()
     {
+        if (loopInfinito)
+        {
+            Debug.Log("¡Recorrido completado! Reiniciando ciclo.");
+
+            etapaActual = 0;
+            indiceActual = 0;
+            repeticionesActuales = 0;
+
+            CargarEtapa();
+            return;
+        }
+
         Debug.Log("¡Todos los recorridos completados!");
+
+        recorridoActivo = false;
 
         if (boton != null)
             boton.SetActive(false);

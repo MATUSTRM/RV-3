@@ -6,7 +6,7 @@ public class TargetObject : MonoBehaviour
     public GameManager gameManager;
     public ButtonPathController pathController;
     public ParticleExplosion explosion;
-
+    public AudioSource audio;
     private bool tocado = false;
 
     private void OnEnable()
@@ -19,6 +19,7 @@ public class TargetObject : MonoBehaviour
         if (other.CompareTag("Hand"))
             DestruirObjeto();
             explosion.Explode();
+            audio.Play();
     }
 
     public void DestruirObjeto()
