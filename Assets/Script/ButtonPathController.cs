@@ -17,6 +17,14 @@ public class PathStage
 
 public class ButtonPathController : MonoBehaviour
 {
+
+    [Header("Inicio por golpes")]
+    public int golpesParaIniciar = 2;
+
+    private int golpesIniciales = 0;
+    private bool esperandoInicio = true;
+
+
     [Header("Boton")]
     public GameObject boton;
 
@@ -26,7 +34,11 @@ public class ButtonPathController : MonoBehaviour
     [Header("Configuracion")]
     public bool loopInfinito = false;
 
+    [Header("Inicio de ronda")]
+    public bool iniciarRonda = false;
+
     [Header("Eventos")]
+    public UnityEvent alIniciarRonda;
     public UnityEvent alCompletarJuego;
 
     private int etapaActual = 0;
@@ -36,13 +48,20 @@ public class ButtonPathController : MonoBehaviour
     private TargetObject target;
 
     private bool recorridoActivo = false;
+    private bool eventoInicioEjecutado = false;
 
     private void Start()
     {
         if (boton != null)
         {
             target = boton.GetComponent<TargetObject>();
-            boton.SetActive(false);
+            boton.SetActive(true);
+        }
+
+        if (iniciarRonda)
+        {
+            golpesIniciales = golpesParaIniciar;
+            IniciarRecorrido();
         }
     }
 
@@ -51,14 +70,35 @@ public class ButtonPathController : MonoBehaviour
         if (recorridoActivo)
             return;
 
+        golpesIniciales++;
+
+        Debug.Log("Golpe inicial: " + golpesIniciales);
+
+        // Primer golpe: solamente preparación
+        if (golpesIniciales < golpesParaIniciar)
+        {
+            Debug.Log("Esperando segundo golpe...");
+
+            if (target != null)
+                target.ReiniciarToque();
+
+            return;
+        }
+
+        // Segundo golpe: comienza el gameplay
+        esperandoInicio = false;
+
         etapaActual = 0;
         indiceActual = 0;
         repeticionesActuales = 0;
 
         recorridoActivo = true;
 
-        if (boton != null)
-            boton.SetActive(true);
+        if (!eventoInicioEjecutado)
+        {
+            eventoInicioEjecutado = true;
+            alIniciarRonda?.Invoke();
+        }
 
         CargarEtapa();
     }
@@ -187,4 +227,19 @@ public class ButtonPathController : MonoBehaviour
     {
         return repeticionesActuales;
     }
+
+    public void ForzarFinalizarJuego()
+{
+    if (!recorridoActivo)
+        return;
+
+    Debug.Log("¡Partida finalizada por tiempo!");
+
+    recorridoActivo = false;
+
+    if (boton != null)
+        boton.SetActive(false);
+
+    alCompletarJuego?.Invoke();
+}
 }

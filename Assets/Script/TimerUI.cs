@@ -7,7 +7,6 @@ public class TimerUI : MonoBehaviour
 {
     [Header("Referencias")]
     public Image imagenTiempo;
-    public TMP_Text textoTiempo;
 
     [Header("Configuracion")]
     public TimerManager timerManager;
@@ -29,8 +28,5 @@ public class TimerUI : MonoBehaviour
 
         if (imagenTiempo != null)
             imagenTiempo.fillAmount = porcentaje;
-
-        if (textoTiempo != null)
-            textoTiempo.text = Mathf.CeilToInt(tiempoActual).ToString();
     }
 }
